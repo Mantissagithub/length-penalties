@@ -117,6 +117,35 @@ the first), so token savings are not stable across runs.
 - Limits: one seed; gaps between arms are a few questions out of 128.
   Paired bootstrap CIs are in `runs/analysis-local/`.
 
+## Follow-up results on MATH-500
+
+The original GSM8K run compares DeepSeek's capped linear penalty with
+Composer's concave penalty. The follow-up compares three ways to apply
+a capped linear penalty. Both used Qwen3-1.7B and scored 128 held-out
+questions with greedy decoding. The benchmarks and training runs differ.
+
+![Greedy accuracy and mean output tokens for the original GSM8K linear and concave penalties and the MATH-500 follow-up](figures/fig_linear_concave_comparison.png)
+
+The follow-up trained for 40 steps per arm on medium-difficulty MATH with
+one seed and four completions per prompt. Evaluation used the integer-answer
+subset of MATH-500 and a 4,096-token limit.
+
+| Arm | Correct | Accuracy | Mean output tokens | Hit token limit |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen base | 88/128 | 68.8% | 2,605 | 28.9% |
+| **No penalty** | **92/128** | **71.9%** | **2,579** | **25.8%** |
+| Correct-only thinking | 87/128 | 68.0% | 2,591 | 29.7% |
+| Mixed-group thinking | 82/128 | 64.1% | 2,618 | 32.8% |
+| Mixed-group full output (INTELLECT-4 style) | 91/128 | 71.1% | 2,614 | 28.1% |
+
+![MATH-500 accuracy and token changes versus the no-penalty control with paired 95% bootstrap intervals](figures/fig_intellect_paired.png)
+
+The full-output arm solved one fewer question than the trained control and
+averaged 35 more output tokens per attempt. The paired 95% interval ran from
+52 fewer to 121 more tokens. Each mixed arm charged just one valid wrong
+training completion, so this run offers little evidence about whether
+charging wrong attempts shortens them.
+
 ## Reproducing
 
 ```bash
